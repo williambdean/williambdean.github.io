@@ -47,14 +47,6 @@ base rules next (from the official Schmidt rulebook):
 - The four goal fields are parking spots. An exact roll parks a piece
   on any of them and it is done. First with all four parked wins.
 
-!!! note "A detail I got wrong first"
-    My first version treated the goal as a corridor where a piece had
-    to advance field by field and finish exactly on the last one. That
-    version deadlocked: a player whose goal fields filled up in the
-    wrong order could never finish, and neither could the game. In the
-    real rules the goal fields are just four parking spots, which is
-    also why the game always ends.
-
 ## Which strategy wins
 
 When you have a choice of which piece to move, what should the rule
