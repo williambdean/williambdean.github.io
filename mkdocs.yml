@@ -87,8 +87,10 @@ nav:
   - Blog:
       - blog/index.md
       - 2026:
+          - blog/posts/2026/mensch-aerger-dich-nicht.md
           - blog/posts/2026/pearson-phi-broken-tweedie.md
           - blog/posts/2026/customdist-why-provide-logp.md
+          - blog/posts/2026/queue-inference-from-transaction-timestamps.md
           - blog/posts/2026/hierarchical-group-predictions.md
           - blog/posts/2026/compiled-markov-credit-risk.md
           - blog/posts/2026/parallel-agents-git-worktrees-uv.md
