@@ -687,9 +687,9 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-rules-that-the-arguments-were-about" class="md-nav__link">
+  <a href="#the-board-and-the-rules" class="md-nav__link">
     <span class="md-ellipsis">
-      The rules that the arguments were about
+      The board and the rules
     </span>
   </a>
   
@@ -717,6 +717,15 @@
   <a href="#how-much-is-the-lead-worth" class="md-nav__link">
     <span class="md-ellipsis">
       How much is the lead worth?
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-numbers-of-a-game" class="md-nav__link">
+    <span class="md-ellipsis">
+      The numbers of a game
     </span>
   </a>
   
@@ -1447,9 +1456,9 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-rules-that-the-arguments-were-about" class="md-nav__link">
+  <a href="#the-board-and-the-rules" class="md-nav__link">
     <span class="md-ellipsis">
-      The rules that the arguments were about
+      The board and the rules
     </span>
   </a>
   
@@ -1477,6 +1486,15 @@
   <a href="#how-much-is-the-lead-worth" class="md-nav__link">
     <span class="md-ellipsis">
       How much is the lead worth?
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-numbers-of-a-game" class="md-nav__link">
+    <span class="md-ellipsis">
+      The numbers of a game
     </span>
   </a>
   
@@ -1540,9 +1558,15 @@ what actually matters and what doesn't.</p>
 <!-- TODO(story): 2-3 sentences on this holiday's games: who played,
 which color you had, and the single most "ärgere dich nicht" moment. -->
 
-<h2 id="the-rules-that-the-arguments-were-about">The rules that the arguments were about</h2>
+<h2 id="the-board-and-the-rules">The board and the rules</h2>
+<p>First, the board, so the rest of the post has something to point at.
+Each seat owns a start field on the ring and four private goal fields.
+Pieces travel clockwise: out of the box onto the start field, once
+around the 40 spaces, then into the four goal spots just before
+reaching your own start field again.</p>
+<p><img alt="Schematic of the board: four seats, clockwise play, each seat parks its pieces in the four goal spots just before its own start field" src="../../images/maedn-board.png"></p>
 <p>The arguments at the table are always about rules, so let's pin the
-base rules first (from the official Schmidt rulebook):</p>
+base rules next (from the official Schmidt rulebook):</p>
 <ul>
 <li>You start with one piece on your start field, three in the box.</li>
 <li>You need a 6 to bring a piece out, and while pieces wait, a rolled
@@ -1601,6 +1625,7 @@ one line here lands the figure. -->
 which raises the immediate fairness question: does anyone hold the
 advantage seat-wise? With identical (random) play, seat effects are
 pure geometry:</p>
+<p><img alt="Three players on a four-corner board: the empty corner deletes one seat's capture opportunities" src="../../images/maedn-board-3p.png"></p>
 <p><img alt="Win rate by seat with three players and one empty corner" src="../../images/maedn-seating.png"></p>
 <p>The seat directly <strong>before</strong> the empty corner is the worst seat, about
 3 percentage points under the fair 33% share, and the seat <strong>between</strong>
@@ -1641,15 +1666,31 @@ nicht.</p>
 most games of the N you played) and whether it matches "the strategy
 matters more than any single night's luck". -->
 
+<h2 id="the-numbers-of-a-game">The numbers of a game</h2>
+<p>How long is one game, in physical terms? A four-player game runs about
+345 turns and nearly 400 piece moves — over 480 dice rolls, with the
+~85-roll gap being the extra roll that every 6 earns. A three-player
+game is shorter: about 245 moves over 212 turns.</p>
+<p>Zooming into a single piece's journey — from entering the board to
+parking home — the median piece takes <strong>14 moves</strong>, in a tight band of
+13 to 15. The theoretical best lap is 8: enter, then roll 6, 6, 6, 6,
+6, 6, 4 and park — all in a single turn, since a turn lasts as long as
+the 6s keep coming. In 100,000 games it happens, but so rarely that it
+is a rounding error on the left edge of the histogram.</p>
+<p><img alt="How many moves one piece needs from entering the board to parking home" src="../../images/maedn-laps.png"></p>
+<p>This is also the true price of being sent home: not one move, but the
+~14 moves you had already invested plus the ~14 you now need again.
+A capture at the goal entrance costs half a game's worth of a piece's
+journey. Ärgere dich nicht, quantified.</p>
 <h2 id="the-simulator">The simulator</h2>
 <p>The full simulation is in this site's repo at
 <code>docs/blog/posts/scripts/mensch-aerger-dich-nicht/</code>:
-<code>simulate.py</code> plays the games with the exact rules above, and
-<code>make_figures.py</code> renders the three figures from 300,000 logged
-outcomes. Both run with <code>uv run</code>. Rules sources: the official Schmidt
-rulebook and the game's Wikipedia article; the strategy and seating
-results are robust at the reported precision (100k and 25k games per
-question).</p>
+<code>simulate.py</code> plays the games with the exact rules above,
+<code>make_figures.py</code> renders the charts, and <code>make_board.py</code> draws the
+board diagrams. All run with <code>uv run</code> from 300,000 logged games. Rules
+sources: the official Schmidt rulebook and the game's Wikipedia
+article; the strategy and seating results are robust at the reported
+precision (100k and 25k games per question).</p>
 <p>If your family table also argues about rules, the base rules say: no
 capture obligation, no three-six penalty, and the goal is four parking
 spots. Print this out and settle it before the first 6 is rolled.</p></div>
@@ -1675,7 +1716,7 @@ spots. Print this out and settle it before the first 6 is rolled.</p></div>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 26, 2026 21:02:19">December 26, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 26, 2026 21:57:23">December 26, 2026</span>
   </span>
 
     

@@ -98,15 +98,27 @@ def legal_moves(pieces: list[list[int]], seat: int, roll: int) -> list[Move]:
 
 
 def apply_move(
-    pieces: list[list[int]], active: tuple[int, ...], seat: int, move: Move
-) -> int:
-    """Apply ``move`` for ``seat``; return the number of opponents sent home."""
+    pieces: list[list[int]],
+    active: tuple[int, ...],
+    seat: int,
+    move: Move,
+    piece_moves: dict[int, list[int]] | None = None,
+) -> tuple[int, int]:
+    """Apply ``move`` for ``seat``; return (opponents sent home, piece index moved).
+
+    Increments ``piece_moves`` when given, resetting victims to zero so a
+    re-entered piece starts a fresh lap count.
+    """
     idx, target = move
     own = pieces[seat]
     if idx == -1:
-        own[own.index(START)] = 0
+        moved = own.index(START)
+        own[moved] = 0
     else:
+        moved = idx
         own[idx] = target
+    if piece_moves is not None:
+        piece_moves[seat][moved] += 1
     captures = 0
     if target <= RING - 1:
         landed = abs_space(seat, target)
@@ -118,7 +130,9 @@ def apply_move(
                 if 0 <= pos <= RING - 1 and abs_space(other, pos) == landed:
                     opp[j] = START
                     captures += 1
-    return captures
+                    if piece_moves is not None:
+                        piece_moves[other][j] = 0
+    return captures, moved
 
 
 def play_turn(
@@ -128,12 +142,19 @@ def play_turn(
     strategy: Strategy,
     rng: np.random.Generator,
     captures: dict[int, int],
-) -> bool:
-    """Play one turn; return True if ``seat`` finished all four pieces."""
+    piece_moves: dict[int, list[int]] | None = None,
+) -> tuple[bool, list[tuple[int, int]], int]:
+    """Play one turn.
+
+    Returns (finished, moves as (piece index, target), dice rolls used).
+    """
     own = pieces[seat]
     tries = 0  # three tries to find a 6 while nothing is on the ring
+    made: list[tuple[int, int]] = []
+    rolls = 0
     while True:
         roll = int(rng.integers(1, 7))
+        rolls += 1
         on_ring = any(0 <= pos <= RING - 1 for pos in own)
         in_box = START in own
         move: Move | None = None
@@ -144,7 +165,7 @@ def play_turn(
                 if not own_blocks(own, 6):
                     move = (idx, 6)
                 else:
-                    return False  # blocked: turn passes, no re-roll
+                    return False, made, rolls  # blocked: turn passes, no re-roll
             else:
                 move = (-1, 0)  # mandatory bring-out
         else:
@@ -154,14 +175,16 @@ def play_turn(
                     tries += 1
                     if tries < 3:
                         continue
-                return False
+                return False, made, rolls
             move = strategy(moves, pieces, seat, active, rng)
-        captures[seat] += apply_move(pieces, active, seat, move)
+        n_caps, moved = apply_move(pieces, active, seat, move, piece_moves)
+        made.append((moved, move[1]))
+        captures[seat] += n_caps
         own = pieces[seat]
         if all(pos >= GOAL_FIRST for pos in own):
-            return True
+            return True, made, rolls
         if roll != 6:
-            return False
+            return False, made, rolls
         # rolled a 6 and moved: roll again
 
 
@@ -258,6 +281,10 @@ def play_game(
     for seat in active:
         pieces[seat][0] = 0
     captures = {seat: 0 for seat in active}
+    piece_moves = {seat: [0] * N_PIECES for seat in active}
+    lap_moves: list[int] = []  # moves a piece took from board entry to parking
+    game_moves = 0
+    game_rolls = 0
     first_home = None
     ever_led = {seat: False for seat in active}
     lead_changes = 0
@@ -267,7 +294,15 @@ def play_game(
     while winner is None:
         seat = active[turns % len(active)]
         turns += 1
-        finished = play_turn(pieces, active, seat, strategies_by_seat[seat], rng, captures)
+        finished, made, rolls = play_turn(
+            pieces, active, seat, strategies_by_seat[seat], rng, captures, piece_moves
+        )
+        game_moves += len(made)
+        game_rolls += rolls
+        # piece_moves is already updated inside apply_move (victims reset to 0)
+        for moved, target in made:
+            if target >= GOAL_FIRST:
+                lap_moves.append(piece_moves[seat][moved])
         if finished:
             winner = seat
         if first_home is None and any(pos >= GOAL_FIRST for pos in pieces[seat]):
@@ -289,6 +324,9 @@ def play_game(
         "ever_led": [s for s, led in ever_led.items() if led],
         "lead_changes": lead_changes,
         "turns": turns,
+        "moves": game_moves,
+        "rolls": game_rolls,
+        "lap_moves": lap_moves,
         "captures": dict(captures),
     }
 
@@ -306,6 +344,9 @@ def aggregate(results: list[dict], strategies_by_seat: dict[int, Strategy]) -> d
         "wins_by_seat": Counter(),
         "games": len(results),
         "turns": 0,
+        "moves": 0,
+        "rolls": 0,
+        "lap_moves": Counter(),
         "first_home_games": Counter(),
         "first_home_wins": Counter(),
         "led_games": Counter(),
@@ -317,6 +358,9 @@ def aggregate(results: list[dict], strategies_by_seat: dict[int, Strategy]) -> d
         out["wins_by_strategy"][names[r["winner"]]] += 1
         out["wins_by_seat"][r["winner"]] += 1
         out["turns"] += r["turns"]
+        out["moves"] += r["moves"]
+        out["rolls"] += r["rolls"]
+        out["lap_moves"].update(r["lap_moves"])
         out["lead_changes"] += r["lead_changes"]
         if r["first_home"] is not None:
             out["first_home_games"][r["first_home"]] += 1
@@ -333,9 +377,10 @@ def aggregate(results: list[dict], strategies_by_seat: dict[int, Strategy]) -> d
 
 def merge(target: dict, source: dict) -> None:
     for key in ("wins_by_strategy", "wins_by_seat", "first_home_games",
-                "first_home_wins", "led_games", "led_wins", "captures"):
+                "first_home_wins", "led_games", "led_wins", "captures",
+                "lap_moves"):
         target[key].update(source[key])
-    for key in ("games", "turns", "lead_changes"):
+    for key in ("games", "turns", "moves", "rolls", "lead_changes"):
         target[key] += source[key]
 
 

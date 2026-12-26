@@ -170,11 +170,41 @@ def fig_lead(results: dict) -> None:
     plt.close(fig)
 
 
+def fig_moves(results: dict) -> None:
+    """Distribution of moves for one piece to complete a full lap."""
+    pool = merge(results, [f"4p-capture-front-safe-convoy-rot{i}" for i in range(4)])
+    laps: list[int] = []
+    for count, n in pool["lap_moves"].items():
+        laps += [int(count)] * n
+    laps_arr = np.array(laps)
+    median = float(np.median(laps_arr))
+    games = pool["games"]
+
+    fig, ax = plt.subplots(figsize=(7.2, 4.0))
+    lo, hi = laps_arr.min(), laps_arr.max()
+    bins = np.arange(lo - 0.5, hi + 1.5)
+    ax.hist(laps_arr, bins=bins, color="#4477aa", alpha=0.85)
+    ax.axvline(median, color="#cc3311", lw=1.6)
+    ax.text(median + 0.4, ax.get_ylim()[1] * 0.9, f"median {median:.0f}",
+            color="#cc3311", fontsize=10)
+    ax.axvline(8, color="#999999", lw=1.4, ls="--")
+    ax.text(8.4, ax.get_ylim()[1] * 0.55, "perfect lap: 8\n(entry + 7 rolls)",
+            color="#777777", fontsize=9)
+    ax.set_xlabel("moves for one piece from entering the board to parking home")
+    ax.set_ylabel("completed laps")
+    ax.set_title(f"One lap is a journey: median {median:.0f} moves, "
+                 f"minimum 8 ({games:,} games)")
+    fig.tight_layout()
+    fig.savefig(IMAGES / "maedn-laps.png")
+    plt.close(fig)
+
+
 def main() -> None:
     results = json.loads((HERE / "results.json").read_text())
     fig_strategies(results)
     fig_seating(results)
     fig_lead(results)
+    fig_moves(results)
     print(f"figures written to {IMAGES}")
 
 
