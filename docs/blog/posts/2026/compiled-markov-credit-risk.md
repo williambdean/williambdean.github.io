@@ -11,7 +11,7 @@ comments: true
 # Compiled Markov Chains for Credit Risk in Python
 
 !!! tip "TL;DR"
-    Python has hundreds of credit risk repositories. Almost all do credit scoring (ML). Almost none do credit migration (Markov chains + simulation + sensitivity). Here's how to build a compiled credit migration model using PyTensor and PyMC, with auto-discovered sensitivity parameters that sweep without recompilation, and where any tensor that broadcasts (a per-year stress profile, a macro overlay) composes into the same compiled function.
+    Python has hundreds of credit risk repositories. Almost all do credit scoring (ML). Almost none do credit migration (Markov chains + simulation + sensitivity). This post builds a compiled credit migration model using PyTensor and PyMC, with auto-discovered sensitivity parameters that sweep without recompilation. Any tensor that broadcasts (a per-year stress profile, a macro overlay) composes into the same compiled function.
 
 ## The Problem
 
@@ -23,13 +23,13 @@ Python has [hundreds of credit risk repositories](https://github.com/topics/cred
 
 The one Python tool that handles transition matrices, [transitionMatrix](https://github.com/open-risk/transitionMatrix) (87★), does estimation and visualization but not simulation or sensitivity analysis.
 
-Here's how to build what's missing.
+The rest of this post builds what's missing.
 
 ## Why Static Graphs Work
 
 The key insight: everything in a risk model is a tensor. Transition matrices, cohort vectors, recovery rates, costs. If everything is a tensor, you can compose it into a single computation graph. And if you have a computation graph, you can compile, optimize, and introspect it.
 
-Here is a five-year Markov scan, and what the compiler does with it:
+Start with a five-year Markov scan, and what the compiler does with it:
 
 ```python
 import pytensor
@@ -99,7 +99,7 @@ expected_loss = exposure * default_prob * loss_given_default
 # Nothing has been computed yet
 ```
 
-With numpy, `np.random.beta(123, 101)` returns a number immediately. There is no graph, no composition, no compilation.
+With numpy, `np.random.beta(123, 101)` returns a number immediately; there is no graph to compose or compile.
 
 ### pm.compile Creates Seeded Random Functions
 
@@ -128,7 +128,7 @@ Draw 1: cost=539, recovery=0.493
 Draw 2: cost=283, recovery=0.746
 ```
 
-The random state is managed inside the compiled function. No external RNG object, no manual seed passing. Each call is independent.
+The random state is managed inside the compiled function, without an external RNG object or manual seed passing, and each call is independent.
 
 With numpy, you would manage random state by hand:
 
@@ -182,7 +182,7 @@ results = np.array([fn() for _ in range(10_000)])
 
 ### Pattern 2: pt.scalar for sweepable parameters
 
-Name a parameter. It becomes an input to the compiled function:
+A parameter named with `pt.scalar` becomes an input to the compiled function:
 
 ```python title="pt.scalar for sweepable parameters"
 lgd_multiplier = pt.scalar("lgd_multiplier")
@@ -236,7 +236,7 @@ Discovered inputs: ['lgd_multiplier', 'pd_stress']
 
 Three scalars defined, two discovered. `recovery_senior` never flows into `total_loss`, so the traversal can't see it: defining a parameter is not enough, it has to be part of the computation. The `sorted` call matters too. `explicit_graph_inputs` returns a set, and the compiled function takes positional arguments in input order, so sort by name to keep calls stable.
 
-No manual registration. No rebuilding the model. The graph traversal finds every named `pt.scalar` in the computation and exposes it as a function input.
+There is no manual registration and no model rebuilding: the graph traversal finds every named `pt.scalar` in the computation and exposes it as a function input.
 
 ## Introspecting the Graph
 
@@ -453,7 +453,7 @@ The five-year default rate rises from 10.0% to 10.9%, and mean loss from $5.47M 
 
 ### Seeing the Uncertainty
 
-The deterministic trace shows one possible outcome. But transition probabilities are estimated from historical data: there's uncertainty in every cell of the matrix. Here's what happens when we sample 1,000 different transition matrices from the Dirichlet posterior:
+The deterministic trace shows one possible outcome. But transition probabilities are estimated from historical data: there's uncertainty in every cell of the matrix. The next snippet samples 1,000 different transition matrices from the Dirichlet posterior:
 
 ```python title="1,000 Monte Carlo draws from Dirichlet posteriors"
 default_rate_path = trace[:, DEFAULT_IDX]  # per-year default rate
@@ -563,7 +563,7 @@ The two-way heatmap shows how LGD and PD stress interact:
 
 ![Two-way sensitivity heatmap: LGD × PD Stress](../images/credit_migration_heatmap.png)
 
-No recompilation. No rebuilding the model. The same compiled function handles both the Monte Carlo run and the sensitivity sweeps.
+The same compiled function handles both the Monte Carlo run and the sensitivity sweeps, with no recompilation and no model rebuilding.
 
 ## Why This Matters
 
@@ -617,7 +617,7 @@ for _ in range(10_000):
 
 A `Categorical` index over draws is just another embedded distribution; `pm.compile` manages its randomness like every other node. The result is one compiled function that runs the fitted model, posterior uncertainty included.
 
-With numpy there is no graph to compose into. Each draw executes immediately, and the connection between inference and simulation is glue code you maintain by hand.
+With numpy there is no graph to compose into: each draw executes immediately, and the connection between inference and simulation is glue code you maintain by hand.
 
 ## Reproducibility
 
@@ -634,7 +634,7 @@ uv run docs/blog/posts/scripts/compiled-markov-credit-risk/make_figures.py
 
 ## What's Missing
 
-The gap from The Problem is real: estimation tools exist, compiled simulation does not. The building blocks exist (PyMC, PyTensor). The application (credit risk) is well-defined. The combination just hasn't been built (at least not as a standard, reusable Python package).
+The gap from The Problem is real: estimation tools exist, compiled simulation does not. The building blocks exist (PyMC, PyTensor) and the application (credit risk) is well-defined, but the combination hasn't been built, at least not as a standard, reusable Python package.
 
 The model itself has limits worth naming:
 
