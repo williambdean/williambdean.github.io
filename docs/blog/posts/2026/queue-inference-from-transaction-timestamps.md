@@ -9,7 +9,9 @@ comments: true
 
 # Inferring a Queue from Transaction Timestamps
 
-At our bakery stand at the farmers market, lines form. They build up in
+At our bakery stand — [3pm German
+Baking](https://germanbakingasheville.com), my wife's German bakery at
+the Asheville farmers markets — lines form. They build up in
 waves, get chipped away at, and sometimes people walk off to look at
 other vendors and loop back. The queue is real and it matters: it
 decides whether we should pre-bag everything, whether a helper at the
