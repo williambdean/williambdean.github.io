@@ -23,10 +23,18 @@ what actually matters and what doesn't.
 <!-- TODO(story): 2-3 sentences on this holiday's games: who played,
 which color you had, and the single most "ärgere dich nicht" moment. -->
 
-## The rules that the arguments were about
+## The board and the rules
+
+First, the board, so the rest of the post has something to point at.
+Each seat owns a start field on the ring and four private goal fields.
+Pieces travel clockwise: out of the box onto the start field, once
+around the 40 spaces, then into the four goal spots just before
+reaching your own start field again.
+
+![Schematic of the board: four seats, clockwise play, each seat parks its pieces in the four goal spots just before its own start field](../images/maedn-board.png)
 
 The arguments at the table are always about rules, so let's pin the
-base rules first (from the official Schmidt rulebook):
+base rules next (from the official Schmidt rulebook):
 
 - You start with one piece on your start field, three in the box.
 - You need a 6 to bring a piece out, and while pieces wait, a rolled
@@ -91,6 +99,8 @@ which raises the immediate fairness question: does anyone hold the
 advantage seat-wise? With identical (random) play, seat effects are
 pure geometry:
 
+![Three players on a four-corner board: the empty corner deletes one seat's capture opportunities](../images/maedn-board-3p.png)
+
 ![Win rate by seat with three players and one empty corner](../images/maedn-seating.png)
 
 The seat directly **before** the empty corner is the worst seat, about
@@ -138,16 +148,37 @@ nicht.
 most games of the N you played) and whether it matches "the strategy
 matters more than any single night's luck". -->
 
+## The numbers of a game
+
+How long is one game, in physical terms? A four-player game runs about
+345 turns and nearly 400 piece moves — over 480 dice rolls, with the
+~85-roll gap being the extra roll that every 6 earns. A three-player
+game is shorter: about 245 moves over 212 turns.
+
+Zooming into a single piece's journey — from entering the board to
+parking home — the median piece takes **14 moves**, in a tight band of
+13 to 15. The theoretical best lap is 8: enter, then roll 6, 6, 6, 6,
+6, 6, 4 and park — all in a single turn, since a turn lasts as long as
+the 6s keep coming. In 100,000 games it happens, but so rarely that it
+is a rounding error on the left edge of the histogram.
+
+![How many moves one piece needs from entering the board to parking home](../images/maedn-laps.png)
+
+This is also the true price of being sent home: not one move, but the
+~14 moves you had already invested plus the ~14 you now need again.
+A capture at the goal entrance costs half a game's worth of a piece's
+journey. Ärgere dich nicht, quantified.
+
 ## The simulator
 
 The full simulation is in this site's repo at
 `docs/blog/posts/scripts/mensch-aerger-dich-nicht/`:
-`simulate.py` plays the games with the exact rules above, and
-`make_figures.py` renders the three figures from 300,000 logged
-outcomes. Both run with `uv run`. Rules sources: the official Schmidt
-rulebook and the game's Wikipedia article; the strategy and seating
-results are robust at the reported precision (100k and 25k games per
-question).
+`simulate.py` plays the games with the exact rules above,
+`make_figures.py` renders the charts, and `make_board.py` draws the
+board diagrams. All run with `uv run` from 300,000 logged games. Rules
+sources: the official Schmidt rulebook and the game's Wikipedia
+article; the strategy and seating results are robust at the reported
+precision (100k and 25k games per question).
 
 If your family table also argues about rules, the base rules say: no
 capture obligation, no three-six penalty, and the goal is four parking
