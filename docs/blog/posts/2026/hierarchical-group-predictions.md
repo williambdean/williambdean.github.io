@@ -14,10 +14,10 @@ You have a hierarchical (multilevel) model fit to data from several groups. A ne
 
 This post walks through the practical workflow, covering:
 
-- **No data** — the prediction comes entirely from the population distribution
-- **One data point** — a single observation starts to pull the estimate toward the group
-- **A handful of data points** — partial pooling in action
-- **A full set of data** — the estimate converges to the group-specific solution
+- **No data**: the prediction comes entirely from the population distribution
+- **One data point**: a single observation starts to pull the estimate toward the group
+- **A handful of data points**: partial pooling in action
+- **A full set of data**: the estimate converges to the group-specific solution
 
 Along the way we compare the hierarchical approach against two non-hierarchical baselines to see exactly what the partial pooling buys you.
 
@@ -124,15 +124,15 @@ for n in ns:
                                nuts_sampler="nutpie", random_seed=42)
 ```
 
-The key idea: the same model structure with all 20 groups in the coords, just different slices of data. When no data is provided for group 20, the sampler still produces posterior samples for $\alpha_{20}$ and $\beta_{20}$ — they come from the population distribution. When data is added, the sampler partially pools toward the group-specific signal. Because the hyperparameters are already well-characterized from the 19 training groups, each fit converges quickly.
+The key idea: the same model structure with all 20 groups in the coords, just different slices of data. When no data is provided for group 20, the sampler still produces posterior samples for $\alpha_{20}$ and $\beta_{20}$; they come from the population distribution. When data is added, the sampler partially pools toward the group-specific signal. Because the hyperparameters are already well-characterized from the 19 training groups, each fit converges quickly.
 
 ## Scenario A: Zero Data
 
-Before any data, the model has a fixed prior on each group's parameters: $\alpha_g \sim \mathcal{N}(0, 5)$, $\beta_g \sim \mathcal{N}(0, 5)$. Fitting the 19 training groups updates the population-level hyperparameters $\mu_\alpha, \sigma_\alpha, \mu_\beta, \sigma_\beta$, which in turn inform the held-out group's posterior. Because group 20 has no observed data, its parameters are just sampled from the updated population distribution — the sampler draws $\alpha_{20} \sim \mathcal{N}(\mu_\alpha, \sigma_\alpha)$ and $\beta_{20} \sim \mathcal{N}(\mu_\beta, \sigma_\beta)$ without any group-specific constraint.
+Before any data, the model has a fixed prior on each group's parameters: $\alpha_g \sim \mathcal{N}(0, 5)$, $\beta_g \sim \mathcal{N}(0, 5)$. Fitting the 19 training groups updates the population-level hyperparameters $\mu_\alpha, \sigma_\alpha, \mu_\beta, \sigma_\beta$, which in turn inform the held-out group's posterior. Because group 20 has no observed data, its parameters are just sampled from the updated population distribution; the sampler draws $\alpha_{20} \sim \mathcal{N}(\mu_\alpha, \sigma_\alpha)$ and $\beta_{20} \sim \mathcal{N}(\mu_\beta, \sigma_\beta)$ without any group-specific constraint.
 
-![Prior vs posterior at N=0 for the held-out group. The fixed prior N(0,5) is the wide grey distribution centered at 0. The posterior (dark purple) is the updated population distribution after fitting 19 training groups — narrower and centered near the population means. The true parameter values are marked with dotted vertical lines.](../images/fig_zero_data_prior_vs_posterior.png)
+![Prior vs posterior at N=0 for the held-out group. The fixed prior N(0,5) is the wide grey distribution centered at 0. The posterior (dark purple) is the updated population distribution after fitting 19 training groups, narrower and centered near the population means. The true parameter values are marked with dotted vertical lines.](../images/fig_zero_data_prior_vs_posterior.png)
 
-The contrast is dramatic: the prior is essentially flat across the relevant range, while the posterior concentrates around the population means ($\mu_\alpha \approx 3.0$, $\mu_\beta \approx 0.8$). The posterior for $\alpha_{20}$ is centered close to the true value (2.93), and the posterior for $\beta_{20}$ is centered at 0.8 — biased low relative to the true 1.06. That is expected and correct: with no information about this specific group, the best guess is the average group. The uncertainty interval is wide enough to contain the truth.
+The contrast is dramatic: the prior is essentially flat across the relevant range, while the posterior concentrates around the population means ($\mu_\alpha \approx 3.0$, $\mu_\beta \approx 0.8$). The posterior for $\alpha_{20}$ is centered close to the true value (2.93), and the posterior for $\beta_{20}$ is centered at 0.8, biased low relative to the true 1.06. That is expected and correct: with no information about this specific group, the best guess is the average group. The uncertainty interval is wide enough to contain the truth.
 
 ## Scenario B: Sparse Data
 
@@ -142,11 +142,11 @@ As we add observations, the posterior for $\alpha_{20}$ and $\beta_{20}$ shifts 
 
 Reading top to bottom, the pattern is clear:
 
-- **N=0** — posterior centered on the population mean, wide uncertainty
-- **N=1** — a single observation starts the shift; the slope posterior begins moving toward 1.06. The uncertainty is still large because one point cannot pin down both an intercept and a slope
-- **N=3** — the slope posterior tightens considerably
-- **N=5** — both parameters approaching their true values
-- **N=15** — the posterior converges close to the group-specific OLS estimate, with uncertainty reflecting the noise around the regression line
+- **N=0**: posterior centered on the population mean, wide uncertainty
+- **N=1**: a single observation starts the shift; the slope posterior begins moving toward 1.06. The uncertainty is still large because one point cannot pin down both an intercept and a slope
+- **N=3**: the slope posterior tightens considerably
+- **N=5**: both parameters approaching their true values
+- **N=15**: the posterior converges close to the group-specific OLS estimate, with uncertainty reflecting the noise around the regression line
 
 The intercept moves less dramatically because it starts near the truth ($\alpha_{20} = 2.93$ vs $\mu_\alpha = 3.0$). The slope shows more evolution because the prior mean (0.8) was further from the truth (1.06).
 
@@ -154,8 +154,8 @@ The intercept moves less dramatically because it starts near the truth ($\alpha_
 
 Two non-hierarchical models provide contrast:
 
-- **Pooled** — a single regression $y_i \sim \mathcal{N}(\alpha + \beta x_i, \sigma^2)$ ignoring groups entirely. This gives one prediction for all groups, underfitting the group structure.
-- **Unpooled (no pooling)** — independent priors per group, no shared population distribution:
+- **Pooled**: a single regression $y_i \sim \mathcal{N}(\alpha + \beta x_i, \sigma^2)$ ignoring groups entirely. This gives one prediction for all groups, underfitting the group structure.
+- **Unpooled (no pooling)**: independent priors per group, no shared population distribution:
 
 ```python
 def build_unpooled_model(group_idx, x, y):
@@ -168,7 +168,7 @@ def build_unpooled_model(group_idx, x, y):
     return model
 ```
 
-The unpooled model has the same structure but without the population-level hyperpriors. Each group's parameters are independent, regularized only by the fixed priors $\alpha_g \sim \mathcal{N}(0, 5)$ and $\beta_g \sim \mathcal{N}(0, 5)$. For a held-out group with no data, this reverts to the prior — a prediction centered at zero with enormous uncertainty. With sparse data, the estimates are noisy because there is no borrowing of strength across groups.
+The unpooled model has the same structure but without the population-level hyperpriors. Each group's parameters are independent, regularized only by the fixed priors $\alpha_g \sim \mathcal{N}(0, 5)$ and $\beta_g \sim \mathcal{N}(0, 5)$. For a held-out group with no data, this reverts to the prior, a prediction centered at zero with enormous uncertainty. With sparse data, the estimates are noisy because there is no borrowing of strength across groups.
 
 The hierarchical model splits the difference: it uses the population distribution to regularize groups with sparse data while still allowing each group to deviate from the population mean.
 
@@ -176,11 +176,11 @@ The hierarchical model splits the difference: it uses the population distributio
 
 The faceted view makes the progression clear:
 
-- **No data** — the hierarchical prediction sits near the population mean with a wide but honest credible interval. The unpooled model reverts to its prior, predicting a flat line at zero. The pooled model gives its single global prediction. The unpooled CI (faint orange shading) fills the entire plot — the prior is too vague to constrain the prediction at all.
-- **1 observation** — a single point begins pulling the hierarchical prediction upward with wide uncertainty. The unpooled model shifts away from zero but the uncertainty is still enormous (one point cannot identify both intercept and slope). The CI is dramatically wider than the hierarchical model's.
-- **3 observations** — the hierarchical prediction tightens considerably. The unpooled prediction is closer to the true line but still shows wider uncertainty than the hierarchical one, reflecting the lack of regularization.
-- **5 observations** — both hierarchical and unpooled predictions approach the true line. The unpooled CI remains wider because it does not borrow strength from other groups.
-- **15 observations** — both models converge to similar predictions. With enough data, the data overwhelms both the hierarchical prior and the unpooled fixed prior, and the two models agree.
+- **No data**: the hierarchical prediction sits near the population mean with a wide but honest credible interval. The unpooled model reverts to its prior, predicting a flat line at zero. The pooled model gives its single global prediction. The unpooled CI (faint orange shading) fills the entire plot; the prior is too vague to constrain the prediction at all.
+- **1 observation**: a single point begins pulling the hierarchical prediction upward with wide uncertainty. The unpooled model shifts away from zero but the uncertainty is still enormous (one point cannot identify both intercept and slope). The CI is dramatically wider than the hierarchical model's.
+- **3 observations**: the hierarchical prediction tightens considerably. The unpooled prediction is closer to the true line but still shows wider uncertainty than the hierarchical one, reflecting the lack of regularization.
+- **5 observations**: both hierarchical and unpooled predictions approach the true line. The unpooled CI remains wider because it does not borrow strength from other groups.
+- **15 observations**: both models converge to similar predictions. With enough data, the data overwhelms both the hierarchical prior and the unpooled fixed prior, and the two models agree.
 
 ## Key Takeaways
 
@@ -196,16 +196,16 @@ Build the model once with all groups in the coordinate system. Refit with differ
 
 ### Limitations
 
-The independent Normal priors on $\alpha_g$ and $\beta_g$ used here assume no correlation between intercepts and slopes at the group level. In real applications, a multivariate Normal (MvNormal) with a correlation parameter is often more appropriate. The same workflow applies — just replace the two independent Normals with a single `pm.MvNormal`.
+The independent Normal priors on $\alpha_g$ and $\beta_g$ used here assume no correlation between intercepts and slopes at the group level. In real applications, a multivariate Normal (MvNormal) with a correlation parameter is often more appropriate. The same workflow applies: just replace the two independent Normals with a single `pm.MvNormal`.
 
 Also note that we refit for each data scenario. For small models this is fast, but for large models a full MCMC run per scenario may be impractical.
 
 ## Further Reading
 
 - PyMC documentation on [`pm.Data` and `set_data`](https://www.pymc.io/projects/docs/en/stable/api/generated/pymc.set_data.html)
-- PyMC example: [Updating Priors](https://www.pymc.io/projects/examples/en/latest/howto/updating_priors.html) — with Words of Caution about univariate KDE approximations
-- Oriol Abril: [Some Dimensionality Devils](https://oriolabrilpla.cat/en/blog/posts/2022/too-eager-reduction.html#univariate-priors) — why univariate priors lose joint posterior structure
-- PyMC Discourse: [Using posterior as prior](https://discourse.pymc.io/t/how-to-use-the-posterior-distribution-of-one-model-as-a-prior-distribution-for-another-model/13956) — discussion of alternatives and recommendations
+- PyMC example: [Updating Priors](https://www.pymc.io/projects/examples/en/latest/howto/updating_priors.html), with Words of Caution about univariate KDE approximations
+- Oriol Abril: [Some Dimensionality Devils](https://oriolabrilpla.cat/en/blog/posts/2022/too-eager-reduction.html#univariate-priors), why univariate priors lose joint posterior structure
+- PyMC Discourse: [Using posterior as prior](https://discourse.pymc.io/t/how-to-use-the-posterior-distribution-of-one-model-as-a-prior-distribution-for-another-model/13956), discussion of alternatives and recommendations
 - Gelman & Hill (2006). *Data Analysis Using Regression and Multilevel/Hierarchical Models*. Cambridge University Press.
 
 ## Reproducibility

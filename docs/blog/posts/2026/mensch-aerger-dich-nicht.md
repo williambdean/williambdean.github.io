@@ -143,14 +143,14 @@ matters more than any single night's luck". -->
 ## The numbers of a game
 
 How long is one game, in physical terms? A four-player game runs about
-345 turns and nearly 400 piece moves — over 480 dice rolls, with the
-~85-roll gap being the extra roll that every 6 earns. A three-player
+345 turns and nearly 400 piece moves, which is over 480 dice rolls;
+the ~85-roll gap is the extra roll that every 6 earns. A three-player
 game is shorter: about 245 moves over 212 turns.
 
-Zooming into a single piece's journey — from entering the board to
-parking home — the median piece takes **14 moves**, in a tight band of
+Zooming into a single piece's journey, from entering the board to
+parking home: the median piece takes **14 moves**, in a tight band of
 13 to 15. The theoretical best lap is 8: enter, then roll 6, 6, 6, 6,
-6, 6, 4 and park — all in a single turn, since a turn lasts as long as
+6, 6, 4 and park, all in a single turn, since a turn lasts as long as
 the 6s keep coming. In 100,000 games it happens, but so rarely that it
 is a rounding error on the left edge of the histogram.
 

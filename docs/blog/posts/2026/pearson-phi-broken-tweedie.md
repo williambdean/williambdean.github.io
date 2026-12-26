@@ -505,12 +505,12 @@ This post fills the gap: it identifies the *mechanism* (Pearson φ inflation), d
 
 ## Possible Extensions
 
-- **$p > 2$ for severity modeling** — the alternating sin series handles this case, though identifiability weakens
-- **BART for the mean structure** — nonparametric mean estimation via [`pymc-bart`](https://www.pymc.io/projects/bart)
-- **Hurdle models** — separate models for claim frequency and severity
-- **Double GLM (μ-φ DGLM)** — regressing dispersion $\phi$ on covariates captures heteroskedasticity by risk class
-- **Hierarchical (partial pooling) models** — PyMC's dims-based partial-pooling replaces manual Bühlmann-Straub credibility theory with automatic, multi-dimensional credibility across nested hierarchies
-- **Bayesian optimization for pricing** — reuse the fitted model graph with [`pymc.vectorize_over_posterior`](https://www.pymc.io/projects/docs/en/stable/api/generated/pymc.vectorize_over_posterior.html) to get a full distribution over optimal pricing decisions rather than a point estimate
+- **$p > 2$ for severity modeling**: the alternating sin series handles this case, though identifiability weakens
+- **BART for the mean structure**: nonparametric mean estimation via [`pymc-bart`](https://www.pymc.io/projects/bart)
+- **Hurdle models**: separate models for claim frequency and severity
+- **Double GLM (μ-φ DGLM)**: regressing dispersion $\phi$ on covariates captures heteroskedasticity by risk class
+- **Hierarchical (partial pooling) models**: PyMC's dims-based partial-pooling replaces manual Bühlmann-Straub credibility theory with automatic, multi-dimensional credibility across nested hierarchies
+- **Bayesian optimization for pricing**: reuse the fitted model graph with [`pymc.vectorize_over_posterior`](https://www.pymc.io/projects/docs/en/stable/api/generated/pymc.vectorize_over_posterior.html) to get a full distribution over optimal pricing decisions rather than a point estimate
 
 ## Reproducibility
 
@@ -530,14 +530,14 @@ uv run docs/blog/posts/scripts/pearson-phi-broken-tweedie/fig_profile_likelihood
 - De Jong, P. & Heller, G. Z. (2008). *[Generalized Linear Models for Insurance Data](https://doi.org/10.1017/CBO9780511755408)*. Cambridge University Press.
 - Wüthrich, M. V. (2021). Making Tweedie's compound Poisson model more accessible. *European Actuarial Journal*.
 - Yang, Y., Qian, W. & Zou, H. (2018). [Insurance premium prediction via gradient tree-boosted Tweedie compound Poisson models](https://doi.org/10.1080/07350015.2016.1200981). *Journal of Business & Economic Statistics*, 36(3), 456-470.
-- Scikit-learn: Tweedie regression on insurance claims — the canonical Python implementation reference.
-- [Akshat Dwivedi: Specifying an offset in a Tweedie model with identity link](https://akshat.blog/posts/tweedie-with-identity-link-and-offset/) — technical deep dive on offsets and weights.
-- [Ricardo Vieira: Graph reuse and optimization in PyMC](https://www.youtube.com/watch?v=85jPmkMTfck) — the `vectorize_over_posterior` workflow for pricing optimization.
+- Scikit-learn: Tweedie regression on insurance claims, the canonical Python implementation reference.
+- [Akshat Dwivedi: Specifying an offset in a Tweedie model with identity link](https://akshat.blog/posts/tweedie-with-identity-link-and-offset/), a technical deep dive on offsets and weights.
+- [Ricardo Vieira: Graph reuse and optimization in PyMC](https://www.youtube.com/watch?v=85jPmkMTfck), the `vectorize_over_posterior` workflow for pricing optimization.
 - Gao, G. (2024). Fitting Tweedie's compound Poisson model to pure premium with the EM algorithm. *Insurance: Mathematics and Economics*, 114, 29-42.
 - Zhang, Y. (2013). Likelihood-based and Bayesian methods for Tweedie compound Poisson linear mixed models. *Statistics and Computing*, 23, 743-757.
 - Rosenlund, S. (2010). Dispersion estimates for Poisson and Tweedie models. *ASTIN Bulletin*, 40(1), 1-9.
 - Bonat, W. H. & Kokonendji, C. C. (2017). Flexible Tweedie regression models for continuous data. *Journal of Statistical Computation and Simulation*, 87(11), 2138-2152.
-- Zhou, H., Qian, W. & Yang, Y. (2020). [Tweedie gradient boosting for extremely unbalanced zero-inflated data](https://doi.org/10.1080/03610918.2020.1772302). *Communications in Statistics — Simulation and Computation*, 51(10), 5507-5529.
+- Zhou, H., Qian, W. & Yang, Y. (2020). [Tweedie gradient boosting for extremely unbalanced zero-inflated data](https://doi.org/10.1080/03610918.2020.1772302). *Communications in Statistics – Simulation and Computation*, 51(10), 5507-5529.
 - Quijano Xacur, O. A. & Garrido, J. (2015). Generalised linear models for aggregate claims: to Tweedie or not? *European Actuarial Journal*, 5, 181-202.
 - Dunn, P. K. & Smyth, G. K. (2018). *[Generalized Linear Models With Examples in R](https://doi.org/10.1007/978-1-4419-0118-7)*. Springer.
 - Jørgensen, B. & de Souza, M. C. P. (1994). [Fitting Tweedie's compound Poisson model to insurance claims data](https://doi.org/10.1080/03461238.1994.10413930). *Scandinavian Actuarial Journal*, 1994(1), 69-93.
