@@ -112,7 +112,7 @@
       "datePublished": "2026-11-19",
       
       
-      "dateModified": "2026-11-19",
+      "dateModified": "2026-12-26",
       
       "author": {
         "@type": "Person",
@@ -706,12 +706,12 @@
   
   
     <li class="md-nav__item">
-      <a href="../queue-inference-from-transaction-timestamps.md" class="md-nav__link">
+      <a href="../queue-inference-from-transaction-timestamps/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    None
+    Inferring a Queue from Transaction Timestamps
     
   </span>
   
@@ -2099,17 +2099,17 @@
 <div><h1 id="compiled-markov-chains-for-credit-risk-in-python">Compiled Markov Chains for Credit Risk in Python</h1>
 <div class="admonition tip">
 <p class="admonition-title">TL;DR</p>
-<p>Python has hundreds of credit risk repositories. Almost all do credit scoring (ML). Almost none do credit migration (Markov chains + simulation + sensitivity). Here's how to build a compiled credit migration model using PyTensor and PyMC, with auto-discovered sensitivity parameters that sweep without recompilation, and where any tensor that broadcasts (a per-year stress profile, a macro overlay) composes into the same compiled function.</p>
+<p>Python has hundreds of credit risk repositories. Almost all do credit scoring (ML). Almost none do credit migration (Markov chains + simulation + sensitivity). This post builds a compiled credit migration model using PyTensor and PyMC, with auto-discovered sensitivity parameters that sweep without recompilation. Any tensor that broadcasts (a per-year stress profile, a macro overlay) composes into the same compiled function.</p>
 </div>
 <h2 id="the-problem">The Problem</h2>
 <p>When a bank holds $100M in corporate bonds, it needs to answer a hard question: "What happens to our portfolio if the economy worsens over the next 5 years?"</p>
 <p>The standard approach is <strong>credit migration</strong>: tracking how borrowers move between rating categories over time. In normal economic conditions, nearly 10% of a corporate bond portfolio defaults within 5 years. That's $10M in losses, and that's <em>before</em> a recession hits.</p>
 <p>Python has <a href="https://github.com/topics/credit-risk?l=python">hundreds of credit risk repositories</a>, but almost all do <strong>credit scoring</strong>: predicting whether an individual borrower will default. Credit <em>migration</em> is a different problem: simulating how an entire portfolio evolves over time, with parameter uncertainty and sensitivity analysis.</p>
 <p>The one Python tool that handles transition matrices, <a href="https://github.com/open-risk/transitionMatrix">transitionMatrix</a> (87★), does estimation and visualization but not simulation or sensitivity analysis.</p>
-<p>Here's how to build what's missing.</p>
+<p>The rest of this post builds what's missing.</p>
 <h2 id="why-static-graphs-work">Why Static Graphs Work</h2>
 <p>The key insight: everything in a risk model is a tensor. Transition matrices, cohort vectors, recovery rates, costs. If everything is a tensor, you can compose it into a single computation graph. And if you have a computation graph, you can compile, optimize, and introspect it.</p>
-<p>Here is a five-year Markov scan, and what the compiler does with it:</p>
+<p>Start with a five-year Markov scan, and what the compiler does with it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pytensor</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pytensor.tensor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pt</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2168,7 +2168,7 @@
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># The entire expression is a tensor graph</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Nothing has been computed yet</span>
 </code></pre></div>
-<p>With numpy, <code>np.random.beta(123, 101)</code> returns a number immediately. There is no graph, no composition, no compilation.</p>
+<p>With numpy, <code>np.random.beta(123, 101)</code> returns a number immediately; there is no graph to compose or compile.</p>
 <h3 id="pmcompile-creates-seeded-random-functions">pm.compile Creates Seeded Random Functions</h3>
 <p><a href="https://www.pymc.io/projects/docs/en/latest/api/generated/pymc.pytensorf.compile.html"><code>pm.compile</code></a> is not just <code>pytensor.function</code>; it automatically manages random seeds across all embedded <code>pm.*.dist</code> nodes:</p>
 <div class="highlight"><span class="filename">pm.compile handles random seeds</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pymc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pm</span>
@@ -2190,7 +2190,7 @@
 <div class="highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Draw 1: cost=539, recovery=0.493
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Draw 2: cost=283, recovery=0.746
 </code></pre></div>
-<p>The random state is managed inside the compiled function. No external RNG object, no manual seed passing. Each call is independent.</p>
+<p>The random state is managed inside the compiled function, without an external RNG object or manual seed passing, and each call is independent.</p>
 <p>With numpy, you would manage random state by hand:</p>
 <div class="highlight"><span class="filename">numpy requires manual seed management</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
@@ -2230,7 +2230,7 @@
 <p>But when the model contains <code>pytensor.scan</code> (like a Markov chain), vectorizing the scan itself is harder. The compiled function handles the scan internally, so you loop over the function instead. The full model below measures ~0.04 ms per call, so 10,000 iterations take under half a second.</p>
 </div>
 <h3 id="pattern-2-ptscalar-for-sweepable-parameters">Pattern 2: pt.scalar for sweepable parameters</h3>
-<p>Name a parameter. It becomes an input to the compiled function:</p>
+<p>A parameter named with <code>pt.scalar</code> becomes an input to the compiled function:</p>
 <div class="highlight"><span class="filename">pt.scalar for sweepable parameters</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">lgd_multiplier</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">scalar</span><span class="p">(</span><span class="s2">"lgd_multiplier"</span><span class="p">)</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Scale the loss given default (LGD): 0.6x benign, 1.2x harsh</span>
@@ -2270,7 +2270,7 @@
 <div class="highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Discovered inputs: ['lgd_multiplier', 'pd_stress']
 </code></pre></div>
 <p>Three scalars defined, two discovered. <code>recovery_senior</code> never flows into <code>total_loss</code>, so the traversal can't see it: defining a parameter is not enough, it has to be part of the computation. The <code>sorted</code> call matters too. <code>explicit_graph_inputs</code> returns a set, and the compiled function takes positional arguments in input order, so sort by name to keep calls stable.</p>
-<p>No manual registration. No rebuilding the model. The graph traversal finds every named <code>pt.scalar</code> in the computation and exposes it as a function input.</p>
+<p>There is no manual registration and no model rebuilding: the graph traversal finds every named <code>pt.scalar</code> in the computation and exposes it as a function input.</p>
 <h2 id="introspecting-the-graph">Introspecting the Graph</h2>
 <p>With numpy, operations execute eagerly: each one runs immediately and discards the computation. There is no graph to inspect. With PyTensor, the entire model is a static computation graph that you can query before running.</p>
 <h3 id="checking-for-random-variables">Checking for Random Variables</h3>
@@ -2634,7 +2634,7 @@
 <p><img alt="Default path by year, static vs ramped transition tensor" src="../../images/credit_migration_default_path.png"></p>
 <p>The five-year default rate rises from 10.0% to 10.9%, and mean loss from $5.47M to $5.97M. The profile <code>pd_ramp</code> is just a tensor: scale it by a <code>pt.scalar</code>, drive it from macro data, or draw it from a posterior, and the same compiled function accepts it. If it broadcasts through the graph, it composes.</p>
 <h3 id="seeing-the-uncertainty">Seeing the Uncertainty</h3>
-<p>The deterministic trace shows one possible outcome. But transition probabilities are estimated from historical data: there's uncertainty in every cell of the matrix. Here's what happens when we sample 1,000 different transition matrices from the Dirichlet posterior:</p>
+<p>The deterministic trace shows one possible outcome. But transition probabilities are estimated from historical data: there's uncertainty in every cell of the matrix. The next snippet samples 1,000 different transition matrices from the Dirichlet posterior:</p>
 <div class="highlight"><span class="filename">1,000 Monte Carlo draws from Dirichlet posteriors</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">default_rate_path</span> <span class="o">=</span> <span class="n">trace</span><span class="p">[:,</span> <span class="n">DEFAULT_IDX</span><span class="p">]</span>  <span class="c1"># per-year default rate</span>
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
 <a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="n">fn</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">compile</span><span class="p">([],</span> <span class="n">default_rate_path</span><span class="p">)</span>
@@ -2715,7 +2715,7 @@
 <p>Where the LGD sweep (Pattern 2) is roughly linear, PD stress is sublinear: speculative-grade default probabilities saturate as the multiplier grows, so each extra unit of stress buys less. At 3x stress, losses still double, from ~$5.5M to $10M.</p>
 <p>The two-way heatmap shows how LGD and PD stress interact:</p>
 <p><img alt="Two-way sensitivity heatmap: LGD × PD Stress" src="../../images/credit_migration_heatmap.png"></p>
-<p>No recompilation. No rebuilding the model. The same compiled function handles both the Monte Carlo run and the sensitivity sweeps.</p>
+<p>The same compiled function handles both the Monte Carlo run and the sensitivity sweeps, with no recompilation and no model rebuilding.</p>
 <h2 id="why-this-matters">Why This Matters</h2>
 <h3 id="the-paradigm-not-just-speed">The Paradigm, Not Just Speed</h3>
 <p>For a simple 7×7 matrix multiply, numpy is actually faster: no graph overhead, direct BLAS call. The PyTensor advantage is not raw speed for simple operations. It's the <strong>paradigm</strong>:</p>
@@ -2819,7 +2819,7 @@
 <a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">fn</span><span class="p">()</span>
 </code></pre></div>
 <p>A <code>Categorical</code> index over draws is just another embedded distribution; <code>pm.compile</code> manages its randomness like every other node. The result is one compiled function that runs the fitted model, posterior uncertainty included.</p>
-<p>With numpy there is no graph to compose into. Each draw executes immediately, and the connection between inference and simulation is glue code you maintain by hand.</p>
+<p>With numpy there is no graph to compose into: each draw executes immediately, and the connection between inference and simulation is glue code you maintain by hand.</p>
 <h2 id="reproducibility">Reproducibility</h2>
 <p>Every number and figure in this post comes from committed scripts in <code>docs/blog/posts/scripts/compiled-markov-credit-risk/</code>:</p>
 <ul>
@@ -2831,7 +2831,7 @@
 <a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>uv<span class="w"> </span>run<span class="w"> </span>docs/blog/posts/scripts/compiled-markov-credit-risk/make_figures.py
 </code></pre></div>
 <h2 id="whats-missing">What's Missing</h2>
-<p>The gap from The Problem is real: estimation tools exist, compiled simulation does not. The building blocks exist (PyMC, PyTensor). The application (credit risk) is well-defined. The combination just hasn't been built (at least not as a standard, reusable Python package).</p>
+<p>The gap from The Problem is real: estimation tools exist, compiled simulation does not. The building blocks exist (PyMC, PyTensor) and the application (credit risk) is well-defined, but the combination hasn't been built, at least not as a standard, reusable Python package.</p>
 <p>The model itself has limits worth naming:</p>
 <ul>
 <li><strong>Default correlation</strong>: one shared transition-matrix draw correlates obligors within a rating, but a real portfolio needs a systematic factor hitting every rating at once; the standard machinery is the Vasicek one-factor model and copulas, the structures behind regulatory capital formulas</li>
@@ -2871,7 +2871,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 19, 2026 20:46:43">November 19, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 26, 2026 21:42:01">December 26, 2026</span>
   </span>
 
     
