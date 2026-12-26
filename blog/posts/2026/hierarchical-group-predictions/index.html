@@ -112,7 +112,7 @@
       "datePublished": "2026-11-19",
       
       
-      "dateModified": "2026-11-19",
+      "dateModified": "2026-12-26",
       
       "author": {
         "@type": "Person",
@@ -1698,10 +1698,10 @@
 <p>You have a hierarchical (multilevel) model fit to data from several groups. A new group comes along. Maybe you have no observations for it yet. Maybe you have one. Maybe a handful. How should you predict?</p>
 <p>This post walks through the practical workflow, covering:</p>
 <ul>
-<li><strong>No data</strong> — the prediction comes entirely from the population distribution</li>
-<li><strong>One data point</strong> — a single observation starts to pull the estimate toward the group</li>
-<li><strong>A handful of data points</strong> — partial pooling in action</li>
-<li><strong>A full set of data</strong> — the estimate converges to the group-specific solution</li>
+<li><strong>No data</strong>: the prediction comes entirely from the population distribution</li>
+<li><strong>One data point</strong>: a single observation starts to pull the estimate toward the group</li>
+<li><strong>A handful of data points</strong>: partial pooling in action</li>
+<li><strong>A full set of data</strong>: the estimate converges to the group-specific solution</li>
 </ul>
 <p>Along the way we compare the hierarchical approach against two non-hierarchical baselines to see exactly what the partial pooling buys you.</p>
 <h2 id="why-not-update-priors">Why Not "Update Priors?"</h2>
@@ -1787,28 +1787,28 @@ y_i &amp;\sim \mathcal{N}(\alpha_{g[i]} + \beta_{g[i]} x_i, \sigma^2) \\
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="n">idatas</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">draws</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">tune</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>                               <span class="n">nuts_sampler</span><span class="o">=</span><span class="s2">"nutpie"</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 </code></pre></div>
-<p>The key idea: the same model structure with all 20 groups in the coords, just different slices of data. When no data is provided for group 20, the sampler still produces posterior samples for <span class="arithmatex">\(\alpha_{20}\)</span> and <span class="arithmatex">\(\beta_{20}\)</span> — they come from the population distribution. When data is added, the sampler partially pools toward the group-specific signal. Because the hyperparameters are already well-characterized from the 19 training groups, each fit converges quickly.</p>
+<p>The key idea: the same model structure with all 20 groups in the coords, just different slices of data. When no data is provided for group 20, the sampler still produces posterior samples for <span class="arithmatex">\(\alpha_{20}\)</span> and <span class="arithmatex">\(\beta_{20}\)</span>; they come from the population distribution. When data is added, the sampler partially pools toward the group-specific signal. Because the hyperparameters are already well-characterized from the 19 training groups, each fit converges quickly.</p>
 <h2 id="scenario-a-zero-data">Scenario A: Zero Data</h2>
-<p>Before any data, the model has a fixed prior on each group's parameters: <span class="arithmatex">\(\alpha_g \sim \mathcal{N}(0, 5)\)</span>, <span class="arithmatex">\(\beta_g \sim \mathcal{N}(0, 5)\)</span>. Fitting the 19 training groups updates the population-level hyperparameters <span class="arithmatex">\(\mu_\alpha, \sigma_\alpha, \mu_\beta, \sigma_\beta\)</span>, which in turn inform the held-out group's posterior. Because group 20 has no observed data, its parameters are just sampled from the updated population distribution — the sampler draws <span class="arithmatex">\(\alpha_{20} \sim \mathcal{N}(\mu_\alpha, \sigma_\alpha)\)</span> and <span class="arithmatex">\(\beta_{20} \sim \mathcal{N}(\mu_\beta, \sigma_\beta)\)</span> without any group-specific constraint.</p>
-<p><img alt="Prior vs posterior at N=0 for the held-out group. The fixed prior N(0,5) is the wide grey distribution centered at 0. The posterior (dark purple) is the updated population distribution after fitting 19 training groups — narrower and centered near the population means. The true parameter values are marked with dotted vertical lines." src="../../images/fig_zero_data_prior_vs_posterior.png"></p>
-<p>The contrast is dramatic: the prior is essentially flat across the relevant range, while the posterior concentrates around the population means (<span class="arithmatex">\(\mu_\alpha \approx 3.0\)</span>, <span class="arithmatex">\(\mu_\beta \approx 0.8\)</span>). The posterior for <span class="arithmatex">\(\alpha_{20}\)</span> is centered close to the true value (2.93), and the posterior for <span class="arithmatex">\(\beta_{20}\)</span> is centered at 0.8 — biased low relative to the true 1.06. That is expected and correct: with no information about this specific group, the best guess is the average group. The uncertainty interval is wide enough to contain the truth.</p>
+<p>Before any data, the model has a fixed prior on each group's parameters: <span class="arithmatex">\(\alpha_g \sim \mathcal{N}(0, 5)\)</span>, <span class="arithmatex">\(\beta_g \sim \mathcal{N}(0, 5)\)</span>. Fitting the 19 training groups updates the population-level hyperparameters <span class="arithmatex">\(\mu_\alpha, \sigma_\alpha, \mu_\beta, \sigma_\beta\)</span>, which in turn inform the held-out group's posterior. Because group 20 has no observed data, its parameters are just sampled from the updated population distribution; the sampler draws <span class="arithmatex">\(\alpha_{20} \sim \mathcal{N}(\mu_\alpha, \sigma_\alpha)\)</span> and <span class="arithmatex">\(\beta_{20} \sim \mathcal{N}(\mu_\beta, \sigma_\beta)\)</span> without any group-specific constraint.</p>
+<p><img alt="Prior vs posterior at N=0 for the held-out group. The fixed prior N(0,5) is the wide grey distribution centered at 0. The posterior (dark purple) is the updated population distribution after fitting 19 training groups, narrower and centered near the population means. The true parameter values are marked with dotted vertical lines." src="../../images/fig_zero_data_prior_vs_posterior.png"></p>
+<p>The contrast is dramatic: the prior is essentially flat across the relevant range, while the posterior concentrates around the population means (<span class="arithmatex">\(\mu_\alpha \approx 3.0\)</span>, <span class="arithmatex">\(\mu_\beta \approx 0.8\)</span>). The posterior for <span class="arithmatex">\(\alpha_{20}\)</span> is centered close to the true value (2.93), and the posterior for <span class="arithmatex">\(\beta_{20}\)</span> is centered at 0.8, biased low relative to the true 1.06. That is expected and correct: with no information about this specific group, the best guess is the average group. The uncertainty interval is wide enough to contain the truth.</p>
 <h2 id="scenario-b-sparse-data">Scenario B: Sparse Data</h2>
 <p>As we add observations, the posterior for <span class="arithmatex">\(\alpha_{20}\)</span> and <span class="arithmatex">\(\beta_{20}\)</span> shifts from the population distribution toward their true values. The plot below shows the evolution.</p>
 <p><img alt="Posterior distributions for the held-out group's intercept (left) and slope (right) as data accumulates, reading top to bottom. The true values are marked with dashed vertical lines." src="../../images/fig_posterior_evolution.png"></p>
 <p>Reading top to bottom, the pattern is clear:</p>
 <ul>
-<li><strong>N=0</strong> — posterior centered on the population mean, wide uncertainty</li>
-<li><strong>N=1</strong> — a single observation starts the shift; the slope posterior begins moving toward 1.06. The uncertainty is still large because one point cannot pin down both an intercept and a slope</li>
-<li><strong>N=3</strong> — the slope posterior tightens considerably</li>
-<li><strong>N=5</strong> — both parameters approaching their true values</li>
-<li><strong>N=15</strong> — the posterior converges close to the group-specific OLS estimate, with uncertainty reflecting the noise around the regression line</li>
+<li><strong>N=0</strong>: posterior centered on the population mean, wide uncertainty</li>
+<li><strong>N=1</strong>: a single observation starts the shift; the slope posterior begins moving toward 1.06. The uncertainty is still large because one point cannot pin down both an intercept and a slope</li>
+<li><strong>N=3</strong>: the slope posterior tightens considerably</li>
+<li><strong>N=5</strong>: both parameters approaching their true values</li>
+<li><strong>N=15</strong>: the posterior converges close to the group-specific OLS estimate, with uncertainty reflecting the noise around the regression line</li>
 </ul>
 <p>The intercept moves less dramatically because it starts near the truth (<span class="arithmatex">\(\alpha_{20} = 2.93\)</span> vs <span class="arithmatex">\(\mu_\alpha = 3.0\)</span>). The slope shows more evolution because the prior mean (0.8) was further from the truth (1.06).</p>
 <h2 id="comparison-with-baselines">Comparison with Baselines</h2>
 <p>Two non-hierarchical models provide contrast:</p>
 <ul>
-<li><strong>Pooled</strong> — a single regression <span class="arithmatex">\(y_i \sim \mathcal{N}(\alpha + \beta x_i, \sigma^2)\)</span> ignoring groups entirely. This gives one prediction for all groups, underfitting the group structure.</li>
-<li><strong>Unpooled (no pooling)</strong> — independent priors per group, no shared population distribution:</li>
+<li><strong>Pooled</strong>: a single regression <span class="arithmatex">\(y_i \sim \mathcal{N}(\alpha + \beta x_i, \sigma^2)\)</span> ignoring groups entirely. This gives one prediction for all groups, underfitting the group structure.</li>
+<li><strong>Unpooled (no pooling)</strong>: independent priors per group, no shared population distribution:</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">build_unpooled_model</span><span class="p">(</span><span class="n">group_idx</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">(</span><span class="n">coords</span><span class="o">=</span><span class="p">{</span><span class="s2">"group"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_groups</span><span class="p">)})</span> <span class="k">as</span> <span class="n">model</span><span class="p">:</span>
@@ -1819,16 +1819,16 @@ y_i &amp;\sim \mathcal{N}(\alpha_{g[i]} + \beta_{g[i]} x_i, \sigma^2) \\
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="p">(</span><span class="s2">"y_obs"</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="n">sigma</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="n">y</span><span class="p">)</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="k">return</span> <span class="n">model</span>
 </code></pre></div>
-<p>The unpooled model has the same structure but without the population-level hyperpriors. Each group's parameters are independent, regularized only by the fixed priors <span class="arithmatex">\(\alpha_g \sim \mathcal{N}(0, 5)\)</span> and <span class="arithmatex">\(\beta_g \sim \mathcal{N}(0, 5)\)</span>. For a held-out group with no data, this reverts to the prior — a prediction centered at zero with enormous uncertainty. With sparse data, the estimates are noisy because there is no borrowing of strength across groups.</p>
+<p>The unpooled model has the same structure but without the population-level hyperpriors. Each group's parameters are independent, regularized only by the fixed priors <span class="arithmatex">\(\alpha_g \sim \mathcal{N}(0, 5)\)</span> and <span class="arithmatex">\(\beta_g \sim \mathcal{N}(0, 5)\)</span>. For a held-out group with no data, this reverts to the prior, a prediction centered at zero with enormous uncertainty. With sparse data, the estimates are noisy because there is no borrowing of strength across groups.</p>
 <p>The hierarchical model splits the difference: it uses the population distribution to regularize groups with sparse data while still allowing each group to deviate from the population mean.</p>
 <p><img alt="Faceted out-of-sample predictions for the held-out group. Each panel shows a different data level (0, 1, 3, 5, 15 observations). The true regression line is dashed black, the pooled prediction is dotted grey, the no-pooling prediction is dashed orange, and the hierarchical prediction is the solid colored line with 94% credible interval shading. Observed data points are red; unobserved points are grey." src="../../images/fig_predictions_comparison.png"></p>
 <p>The faceted view makes the progression clear:</p>
 <ul>
-<li><strong>No data</strong> — the hierarchical prediction sits near the population mean with a wide but honest credible interval. The unpooled model reverts to its prior, predicting a flat line at zero. The pooled model gives its single global prediction. The unpooled CI (faint orange shading) fills the entire plot — the prior is too vague to constrain the prediction at all.</li>
-<li><strong>1 observation</strong> — a single point begins pulling the hierarchical prediction upward with wide uncertainty. The unpooled model shifts away from zero but the uncertainty is still enormous (one point cannot identify both intercept and slope). The CI is dramatically wider than the hierarchical model's.</li>
-<li><strong>3 observations</strong> — the hierarchical prediction tightens considerably. The unpooled prediction is closer to the true line but still shows wider uncertainty than the hierarchical one, reflecting the lack of regularization.</li>
-<li><strong>5 observations</strong> — both hierarchical and unpooled predictions approach the true line. The unpooled CI remains wider because it does not borrow strength from other groups.</li>
-<li><strong>15 observations</strong> — both models converge to similar predictions. With enough data, the data overwhelms both the hierarchical prior and the unpooled fixed prior, and the two models agree.</li>
+<li><strong>No data</strong>: the hierarchical prediction sits near the population mean with a wide but honest credible interval. The unpooled model reverts to its prior, predicting a flat line at zero. The pooled model gives its single global prediction. The unpooled CI (faint orange shading) fills the entire plot; the prior is too vague to constrain the prediction at all.</li>
+<li><strong>1 observation</strong>: a single point begins pulling the hierarchical prediction upward with wide uncertainty. The unpooled model shifts away from zero but the uncertainty is still enormous (one point cannot identify both intercept and slope). The CI is dramatically wider than the hierarchical model's.</li>
+<li><strong>3 observations</strong>: the hierarchical prediction tightens considerably. The unpooled prediction is closer to the true line but still shows wider uncertainty than the hierarchical one, reflecting the lack of regularization.</li>
+<li><strong>5 observations</strong>: both hierarchical and unpooled predictions approach the true line. The unpooled CI remains wider because it does not borrow strength from other groups.</li>
+<li><strong>15 observations</strong>: both models converge to similar predictions. With enough data, the data overwhelms both the hierarchical prior and the unpooled fixed prior, and the two models agree.</li>
 </ul>
 <h2 id="key-takeaways">Key Takeaways</h2>
 <h3 id="the-workflow">The Workflow</h3>
@@ -1840,14 +1840,14 @@ y_i &amp;\sim \mathcal{N}(\alpha_{g[i]} + \beta_{g[i]} x_i, \sigma^2) \\
 <li><strong>New groups with a handful of observations</strong>: partial pooling still helps. The prediction is shrunk toward the population mean, reducing variance at the cost of a small bias.</li>
 </ul>
 <h3 id="limitations">Limitations</h3>
-<p>The independent Normal priors on <span class="arithmatex">\(\alpha_g\)</span> and <span class="arithmatex">\(\beta_g\)</span> used here assume no correlation between intercepts and slopes at the group level. In real applications, a multivariate Normal (MvNormal) with a correlation parameter is often more appropriate. The same workflow applies — just replace the two independent Normals with a single <code>pm.MvNormal</code>.</p>
+<p>The independent Normal priors on <span class="arithmatex">\(\alpha_g\)</span> and <span class="arithmatex">\(\beta_g\)</span> used here assume no correlation between intercepts and slopes at the group level. In real applications, a multivariate Normal (MvNormal) with a correlation parameter is often more appropriate. The same workflow applies: just replace the two independent Normals with a single <code>pm.MvNormal</code>.</p>
 <p>Also note that we refit for each data scenario. For small models this is fast, but for large models a full MCMC run per scenario may be impractical.</p>
 <h2 id="further-reading">Further Reading</h2>
 <ul>
 <li>PyMC documentation on <a href="https://www.pymc.io/projects/docs/en/stable/api/generated/pymc.set_data.html"><code>pm.Data</code> and <code>set_data</code></a></li>
-<li>PyMC example: <a href="https://www.pymc.io/projects/examples/en/latest/howto/updating_priors.html">Updating Priors</a> — with Words of Caution about univariate KDE approximations</li>
-<li>Oriol Abril: <a href="https://oriolabrilpla.cat/en/blog/posts/2022/too-eager-reduction.html#univariate-priors">Some Dimensionality Devils</a> — why univariate priors lose joint posterior structure</li>
-<li>PyMC Discourse: <a href="https://discourse.pymc.io/t/how-to-use-the-posterior-distribution-of-one-model-as-a-prior-distribution-for-another-model/13956">Using posterior as prior</a> — discussion of alternatives and recommendations</li>
+<li>PyMC example: <a href="https://www.pymc.io/projects/examples/en/latest/howto/updating_priors.html">Updating Priors</a>, with Words of Caution about univariate KDE approximations</li>
+<li>Oriol Abril: <a href="https://oriolabrilpla.cat/en/blog/posts/2022/too-eager-reduction.html#univariate-priors">Some Dimensionality Devils</a>, why univariate priors lose joint posterior structure</li>
+<li>PyMC Discourse: <a href="https://discourse.pymc.io/t/how-to-use-the-posterior-distribution-of-one-model-as-a-prior-distribution-for-another-model/13956">Using posterior as prior</a>, discussion of alternatives and recommendations</li>
 <li>Gelman &amp; Hill (2006). <em>Data Analysis Using Regression and Multilevel/Hierarchical Models</em>. Cambridge University Press.</li>
 </ul>
 <h2 id="reproducibility">Reproducibility</h2>
@@ -1877,7 +1877,7 @@ y_i &amp;\sim \mathcal{N}(\alpha_{g[i]} + \beta_{g[i]} x_i, \sigma^2) \\
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 19, 2026 20:46:43">November 19, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 26, 2026 22:18:26">December 26, 2026</span>
   </span>
 
     
