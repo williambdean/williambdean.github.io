@@ -46,6 +46,9 @@ plugins:
       image: images/social-banner.png
   # - mkdocs-jupyter
 
+hooks:
+  - hooks/blog_sort.py
+
 markdown_extensions:
   - admonition
   - md_in_html
